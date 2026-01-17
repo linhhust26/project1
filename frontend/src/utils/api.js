@@ -447,13 +447,14 @@ export const attendanceAPI = {
     try {
       console.log('🔵 Saving attendance:', { classId, date, records });
       
-    const response = await fetch(`${API_BASE_URL}/attendance`, {
+      // Backend đã được sửa để dùng ObjectMapper, nên có thể gửi records như object/array
+      const response = await fetch(`${API_BASE_URL}/attendance`, {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify({
         class_id: classId,
         date: date,
-        records: records,
+        records: records, // Gửi records như object/array, backend sẽ convert sang JSON string
       }),
     });
       

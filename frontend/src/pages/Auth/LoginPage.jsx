@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Form, Input, Button, Card, Typography, message, Modal, Alert } from 'antd';
-import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
+import { Form, Input, Button, Card, Typography, message, Alert } from 'antd';
+import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useNavigate, Link } from 'react-router-dom';
 import { authAPI, testConnection } from '../../utils/api';
 
@@ -10,9 +10,6 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [backendConnected, setBackendConnected] = useState(null);
-
-  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
-  const [forgotLoading, setForgotLoading] = useState(false);
 
   useEffect(() => {
     // Test backend connection on mount
@@ -80,39 +77,6 @@ const LoginPage = () => {
       message.error('Đăng nhập thất bại. Vui lòng kiểm tra console để xem chi tiết lỗi!');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleSendResetLink = async (values) => {
-    setForgotLoading(true);
-    try {
-      console.log('🔵 Requesting password reset for:', values.email);
-      const response = await authAPI.forgotPassword(values.email);
-      
-      if (response.error) {
-        message.error(response.error);
-        setForgotLoading(false);
-        return;
-      }
-      
-      // Hiển thị thông báo thành công
-      message.success({
-        content: `Mật khẩu mới đã được gửi về email: ${values.email}`,
-        duration: 5,
-      });
-      
-      // Trong môi trường dev, hiển thị mật khẩu mới trong console
-      if (response.newPassword) {
-        console.log('🔐 Mật khẩu mới (dev only):', response.newPassword);
-        console.log('📧 Email:', values.email);
-      }
-      
-      setIsForgotModalOpen(false);
-    } catch (error) {
-      console.error('Error sending reset link:', error);
-      message.error('Không thể gửi yêu cầu quên mật khẩu. Vui lòng thử lại!');
-    } finally {
-      setForgotLoading(false);
     }
   };
 
@@ -188,24 +152,11 @@ const LoginPage = () => {
             </Button>
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-             <a onClick={() => setIsForgotModalOpen(true)} style={{ color: '#1890ff', cursor: 'pointer' }}>Quên mật khẩu?</a>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
             <Link to="/register" style={{ color: '#52c41a', fontWeight: 'bold' }}>Đăng ký ngay</Link>
           </div>
         </Form>
       </Card>
-
-      <Modal title="Khôi phục mật khẩu" open={isForgotModalOpen} onCancel={() => setIsForgotModalOpen(false)} footer={null}>
-        <p>Vui lòng nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.</p>
-        <Form onFinish={handleSendResetLink} layout="vertical">
-            <Form.Item name="email" rules={[{ required: true, message: 'Vui lòng nhập email!', type: 'email' }]}>
-                <Input prefix={<MailOutlined />} placeholder="Nhập email của bạn" />
-            </Form.Item>
-            <Form.Item>
-                <Button type="primary" htmlType="submit" block loading={forgotLoading}>Gửi yêu cầu</Button>
-            </Form.Item>
-        </Form>
-      </Modal>
     </div>
   );
 };

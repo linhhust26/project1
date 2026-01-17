@@ -1,5 +1,6 @@
 package com.hust.classroom.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hust.classroom.entity.Attendance;
 import com.hust.classroom.service.AttendanceService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,7 @@ import java.util.Map;
 public class AttendanceController {
     
     private final AttendanceService attendanceService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
     
     @GetMapping
     public ResponseEntity<?> getAttendance(
@@ -61,15 +63,25 @@ public class AttendanceController {
             
             LocalDate date = LocalDate.parse(dateStr);
             
-            // Convert records to JSON string
+            // Convert records to JSON string using ObjectMapper
             Object recordsObj = request.get("records");
             String records;
-            if (recordsObj instanceof List || recordsObj instanceof Map) {
-                // In a real app, use Jackson ObjectMapper
-                records = recordsObj.toString();
+            if (recordsObj instanceof String) {
+                // Nếu đã là string (JSON string), dùng trực tiếp
+                records = (String) recordsObj;
+            } else if (recordsObj instanceof List || recordsObj instanceof Map) {
+                // Dùng ObjectMapper để convert sang JSON string
+                try {
+                    records = objectMapper.writeValueAsString(recordsObj);
+                } catch (Exception e) {
+                    System.err.println("❌ [Controller] Error converting records to JSON: " + e.getMessage());
+                    records = recordsObj.toString(); // Fallback
+                }
             } else {
                 records = recordsObj != null ? recordsObj.toString() : "[]";
             }
+            
+            System.out.println("🔵 [Controller] Records JSON string: " + records);
             
             System.out.println("🔵 [Controller] Saving attendance - classId: " + classId + ", date: " + date);
             Attendance attendance = attendanceService.saveAttendance(classId, date, records);
